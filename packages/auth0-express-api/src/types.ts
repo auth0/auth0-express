@@ -57,4 +57,9 @@ export interface Auth0ApiOptions {
    * Optional, custom Fetch implementation to use.
    */
   customFetch?: typeof fetch;
+  /**
+   * Optional list of allowed asymmetric JWT algorithms for verifying the access token's signature.
+   * Defaults to `['RS256']` when not provided. Symmetric (`HS*`) algorithms are rejected.
+   */
+  algorithms?: string[];
 }

@@ -23,6 +23,7 @@ export function createAuth0Api(options: Partial<Auth0ApiOptions> = {}): Router {
     clientAssertionSigningKey: config.clientAssertionSigningKey,
     clientAssertionSigningAlg: config.clientAssertionSigningAlg,
     customFetch: config.customFetch,
+    algorithms: config.algorithms,
   });
 
   // Spread rather than reassigned, so enumerable properties another middleware
