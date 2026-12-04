@@ -87,7 +87,6 @@ app.use(createAuth0Api({
 |-----|-----|-------|
 | `issuerBaseURL` | `domain` | Remove `https://` |
 | `audience` | `audience` | Same |
-| — | `tokenSigningAlg` | Optional, defaults to RS256 |
 
 ### Environment Variables
 
