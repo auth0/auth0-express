@@ -87,6 +87,7 @@ app.use(createAuth0Api({
 |-----|-----|-------|
 | `issuerBaseURL` | `domain` | Remove `https://` |
 | `audience` | `audience` | Same |
+| — | `algorithms` | Optional, the allowed asymmetric signing algorithms for access tokens (for example `['RS256', 'PS256']`). Defaults to `['RS256']` |
 
 ### Environment Variables
 

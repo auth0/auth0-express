@@ -4,6 +4,7 @@
   - [Basic configuration](#basic-configuration)
   - [Using environment variables](#using-environment-variables)
   - [Configuring a `customFetch` implementation](#configuring-a-customfetch-implementation)
+  - [Configuring the allowed signing algorithms](#configuring-the-allowed-signing-algorithms)
 - [Protecting API Routes](#protecting-api-routes)
   - [Basic authentication](#basic-authentication)
   - [Requiring specific scopes](#requiring-specific-scopes)
@@ -121,6 +122,24 @@ app.use(createAuth0Api({
   },
 }));
 ```
+
+### Configuring the allowed signing algorithms
+
+By default, access tokens must be signed with `RS256`. Use the `algorithms` option to allow other asymmetric algorithms:
+
+```ts
+import express from 'express';
+import { createAuth0Api } from '@auth0/auth0-express-api';
+
+const app = express();
+
+app.use(createAuth0Api({
+  /* ... */
+  algorithms: ['RS256', 'PS256'],
+}));
+```
+
+Symmetric (`HS*`) algorithms are rejected.
 
 ## Protecting API Routes
 

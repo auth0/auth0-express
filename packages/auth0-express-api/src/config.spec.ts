@@ -170,6 +170,22 @@ describe('getConfig', () => {
     expect(config.customFetch).toBe(customFetch);
   });
 
+  it('should preserve algorithms when provided', () => {
+    process.env.AUTH0_DOMAIN = 'test.auth0.com';
+    process.env.AUTH0_AUDIENCE = 'https://api.example.com';
+
+    const config = getConfig({ algorithms: ['RS256', 'PS256'] });
+
+    expect(config.algorithms).toEqual(['RS256', 'PS256']);
+  });
+
+  it('should leave algorithms undefined when not provided', () => {
+    process.env.AUTH0_DOMAIN = 'test.auth0.com';
+    process.env.AUTH0_AUDIENCE = 'https://api.example.com';
+
+    expect(getConfig().algorithms).toBeUndefined();
+  });
+
   it('should preserve clientAssertionSigningKey when provided', () => {
     process.env.AUTH0_DOMAIN = 'test.auth0.com';
     process.env.AUTH0_AUDIENCE = 'https://api.example.com';
