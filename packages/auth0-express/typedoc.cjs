@@ -1,6 +1,6 @@
 // Writes the Mintlify artifact, which is committed for the docs content pipeline to pick up.
 // Only `json` is set, so no HTML is written here. The HTML site comes from `typedoc.json`.
-// `npm run docs` runs both, this file only through `--options typedoc.cjs`.
+// Run it with `npm run docs:mintlify`. `typedoc.json` stays the HTML site config for `npm run docs`.
 module.exports = {
   entryPoints: ['./src/index.ts'],
   entryPointStrategy: 'resolve',
