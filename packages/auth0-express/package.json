@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:express4": "vitest run --config vitest.express4.config.ts",
     "test:ci": "vitest --watch false --coverage",
-    "docs": "typedoc"
+    "docs": "typedoc",
+    "docs:mintlify": "typedoc --options typedoc.cjs"
   },
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
