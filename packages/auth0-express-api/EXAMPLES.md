@@ -139,7 +139,7 @@ app.use(createAuth0Api({
 }));
 ```
 
-Symmetric (`HS*`) algorithms are rejected.
+The list must be a non-empty array of asymmetric algorithms. `createAuth0Api()` throws an `InvalidConfigurationError` when it is empty or contains a symmetric (`HS*`) algorithm. Tokens signed with an algorithm that is not in the list are rejected.
 
 ## Protecting API Routes
 
