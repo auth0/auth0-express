@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import type { RequiresAuthOptions, Token } from '../types.js';
 import { sendBearerError } from './claim-auth.js';
+import { challengesFor, getCredentials, getDpopMode, getRequestUrl } from '../dpop.js';
 
 function validateScopes(token: Token, requiredScopes: string | string[]): boolean {
   const scopes = Array.isArray(requiredScopes) ? requiredScopes : [requiredScopes];
@@ -14,11 +15,6 @@ function validateScopes(token: Token, requiredScopes: string | string[]): boolea
 
   // All required scopes must be present
   return scopes.every((required) => tokenScopes.includes(required));
-}
-
-function getToken(req: Request): string | undefined {
-  const parts = req.headers.authorization?.split(' ');
-  return parts?.length === 2 && parts[0]?.toLowerCase() === 'bearer' ? parts[1] : undefined;
 }
 
 /**
@@ -39,25 +35,57 @@ export function requiresAuth(options: RequiresAuthOptions = {}) {
         );
       }
 
-      const accessToken = getToken(req);
+      const mode = getDpopMode(apiClient);
+      const credentials = getCredentials(req);
 
-      if (!accessToken) {
-        return res.status(401).header('WWW-Authenticate', 'Bearer').end();
+      if (!credentials) {
+        return res.status(401).header('WWW-Authenticate', challengesFor(mode)).end();
       }
 
+      const { accessToken, scheme } = credentials;
       let token: Token;
 
       try {
-        token = (await apiClient.verifyAccessToken({ accessToken })) as Token;
+        token = (await apiClient.verifyAccessToken(
+          scheme === 'DPoP'
+            ? {
+                accessToken,
+                scheme: 'dpop',
+                dpopProof: credentials.dpopProof as string,
+                httpMethod: req.method,
+                httpUrl: getRequestUrl(req),
+              }
+            : { accessToken }
+        )) as Token;
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        if ((error as any).code === 'verify_access_token_error') {
-          // The message can hold text from the request, such as the name of an unknown `crit` entry of the token.
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return sendBearerError(res, 401, 'invalid_token', (error as any).message, undefined, { fromRequest: true });
+        // The messages can hold text from the request, such as the name of an unknown `crit` entry of the token or the
+        // reason a proof was refused.
+        const { code, message } = error as { code?: string; message?: string };
+        const options = { scheme, fromRequest: true };
+
+        if (code === 'verify_access_token_error') {
+          return sendBearerError(res, 401, 'invalid_token', message ?? '', undefined, options);
         }
 
-        return sendBearerError(res, 401, 'invalid_token', 'Invalid token');
+        // RFC 9449 section 7.1: a refused proof is a 401 under the DPoP scheme.
+        if (code === 'invalid_dpop_proof') {
+          return sendBearerError(res, 401, 'invalid_dpop_proof', message ?? '', undefined, {
+            ...options,
+            scheme: 'DPoP',
+          });
+        }
+
+        if (code === 'invalid_request') {
+          // No message means the request used a scheme this API does not take, or sent a DPoP token with no proof. Like a
+          // request with no credentials, that is answered with the challenges and no error.
+          if (!message) {
+            return res.status(401).header('WWW-Authenticate', challengesFor(mode)).end();
+          }
+
+          return sendBearerError(res, 400, 'invalid_request', message, undefined, options);
+        }
+
+        return sendBearerError(res, 401, 'invalid_token', 'Invalid token', undefined, { scheme });
       }
 
       let scopesAllowed = true;
@@ -68,12 +96,12 @@ export function requiresAuth(options: RequiresAuthOptions = {}) {
         } catch {
           // A `scope` claim that is neither a string nor a list cannot be read. Auth0 never issues one. As in 1.0.0, the
           // token is answered as an invalid token, and the error handler of the app is not called.
-          return sendBearerError(res, 401, 'invalid_token', 'Invalid token');
+          return sendBearerError(res, 401, 'invalid_token', 'Invalid token', undefined, { scheme });
         }
       }
 
       if (!scopesAllowed) {
-        return sendBearerError(res, 403, 'insufficient_scope', 'Insufficient scopes');
+        return sendBearerError(res, 403, 'insufficient_scope', 'Insufficient scopes', undefined, { scheme });
       }
 
       req.auth0.user = token;

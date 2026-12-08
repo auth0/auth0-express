@@ -9,6 +9,7 @@
   - [Requiring specific scopes](#requiring-specific-scopes)
   - [Flexible scope matching](#flexible-scope-matching)
   - [Custom user type](#custom-user-type)
+  - [Accepting DPoP-bound tokens](#accepting-dpop-bound-tokens)
 - [Authorization with Claims](#authorization-with-claims)
   - [Using claimEquals](#using-claimequals)
   - [Using claimIncludes](#using-claimincludes)
@@ -222,6 +223,36 @@ app.get(
 
 > [!IMPORTANT]
 > The above is to protect API routes by the means of a bearer token, and not server-side rendering routes using a session.
+
+### Accepting DPoP-bound tokens
+
+A bearer token works for whoever holds it. A DPoP-bound token (RFC 9449) is tied to a key pair of the client, and each request carries a short-lived proof signed with that key, so a stolen token is of no use without the key. `requiresAuth()` accepts both with no change to your routes. Set `dpop.mode` to choose which:
+
+```ts
+app.use(
+  createAuth0Api({
+    domain: 'your-tenant.auth0.com',
+    audience: 'https://api.example.com',
+    // 'allowed' (default): Bearer or DPoP. 'required': DPoP only. 'disabled': Bearer only.
+    dpop: { mode: 'required' },
+  })
+);
+```
+
+A client then sends:
+
+```
+GET /orders HTTP/1.1
+Authorization: DPoP <access token>
+DPoP: <proof JWT>
+```
+
+- A token that is bound to a key (it has a `cnf.jkt` claim) is refused when it is sent as `Bearer`, whatever the mode.
+- The proof is checked against the method and URL of the request. The URL is built from `req.protocol`, `req.get('host')` and `req.originalUrl`. Behind a reverse proxy, set [`trust proxy`](https://expressjs.com/en/guide/behind-proxies.html) so that it matches the URL the client called, or every proof is refused.
+- `dpop.iatOffset` (default `300`) and `dpop.iatLeeway` (default `30`) set, in seconds, how old and how far in the future the `iat` of a proof may be.
+- A failed request is answered with a `WWW-Authenticate` header under the scheme the request used: `invalid_token` for the token, `invalid_dpop_proof` for the proof, both with status 401. A request with no usable credentials, or with a scheme the mode does not accept, gets the challenge of each accepted scheme (`Bearer`, `DPoP algs="ES256"`) and no error.
+- Only ES256 proofs are accepted.
+- This package does not remember the `jti` of a proof, so a captured proof can be replayed for the same request until its `iat` is out of range. Use HTTPS, and short-lived access tokens.
 
 ## Authorization with Claims
 

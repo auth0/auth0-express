@@ -1,5 +1,6 @@
 export { createAuth0Api } from './router.js';
 export type { Auth0ApiOptions, RequiresAuthOptions, Token } from './types.js';
+export type { DPoPOptions } from '@auth0/auth0-api-js';
 
 export { requiresAuth } from './middleware/require-auth.js';
 export { claimEquals } from './middleware/claim-equals.js';
