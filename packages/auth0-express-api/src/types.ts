@@ -58,6 +58,12 @@ export interface Auth0ApiOptions {
    */
   customFetch?: typeof fetch;
   /**
+   * Optional list of allowed asymmetric JWT algorithms for verifying the access token's signature.
+   * Defaults to `['RS256']` when not provided. An empty list or a symmetric (`HS*`) algorithm makes
+   * `createAuth0Api()` throw an `InvalidConfigurationError`.
+   */
+  algorithms?: string[];
+  /**
    * Controls how DPoP (RFC 9449) sender-constrained access tokens are handled.
    *
    * - `mode: 'allowed'` (default): accept `Bearer` and `DPoP` requests. A token bound to a key (`cnf.jkt`) must be

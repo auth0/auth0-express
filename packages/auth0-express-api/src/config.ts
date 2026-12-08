@@ -28,6 +28,7 @@ export function getConfig(config: Partial<Auth0ApiOptions> = {}): Auth0ApiOption
     clientAssertionSigningKey: config.clientAssertionSigningKey || process.env.AUTH0_CLIENT_ASSERTION_SIGNING_KEY,
     clientAssertionSigningAlg: config.clientAssertionSigningAlg,
     customFetch: config.customFetch,
+    algorithms: config.algorithms,
     dpop: config.dpop,
   } as Auth0ApiOptions;
 

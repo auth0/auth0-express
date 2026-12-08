@@ -24,6 +24,7 @@ export function createAuth0Api(options: Partial<Auth0ApiOptions> = {}): Router {
     clientAssertionSigningKey: config.clientAssertionSigningKey,
     clientAssertionSigningAlg: config.clientAssertionSigningAlg,
     customFetch: config.customFetch,
+    algorithms: config.algorithms,
     dpop: config.dpop,
   });
   setDpopMode(apiClient, config.dpop?.mode);

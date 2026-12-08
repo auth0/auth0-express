@@ -87,7 +87,7 @@ app.use(createAuth0Api({
 |-----|-----|-------|
 | `issuerBaseURL` | `domain` | Remove `https://` |
 | `audience` | `audience` | Same |
-| — | `tokenSigningAlg` | Optional, defaults to RS256 |
+| `tokenSigningAlg` | `algorithms` | Optional, and a list instead of a single string (for example `['RS256', 'PS256']`). Defaults to `['RS256']`. Only asymmetric algorithms are accepted, so a `secret` with `tokenSigningAlg: 'HS256'` has no replacement |
 
 ### Environment Variables
 

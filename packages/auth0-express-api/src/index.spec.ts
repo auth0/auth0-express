@@ -88,6 +88,54 @@ test('should return 401 when no token', async () => {
   expect(res.body.error).toBeUndefined();
 });
 
+test('should return 401 when the token is signed with an algorithm that is not in `algorithms`', async () => {
+  const app = express();
+  app.use(express.json());
+
+  const router = createAuth0Api({
+    domain: domain,
+    audience: '<audience>',
+    algorithms: ['PS256'],
+  });
+
+  // The token is signed with RS256.
+  const accessToken = await generateToken(domain, 'user_123', '<audience>');
+
+  router.get('/test', requiresAuth(), async (req, res) => {
+    res.json({ message: 'OK' });
+  });
+
+  app.use(router);
+
+  const res = await request(app).get('/test').set('authorization', `Bearer ${accessToken}`);
+
+  expect(res.status).toBe(401);
+});
+
+test('should return 200 when the token is signed with an algorithm that is in `algorithms`', async () => {
+  const app = express();
+  app.use(express.json());
+
+  const router = createAuth0Api({
+    domain: domain,
+    audience: '<audience>',
+    algorithms: ['RS256', 'PS256'],
+  });
+
+  const accessToken = await generateToken(domain, 'user_123', '<audience>');
+
+  router.get('/test', requiresAuth(), async (req, res) => {
+    res.json({ message: 'OK' });
+  });
+
+  app.use(router);
+
+  const res = await request(app).get('/test').set('authorization', `Bearer ${accessToken}`);
+
+  expect(res.status).toBe(200);
+  expect(res.body.message).toBe('OK');
+});
+
 test('should return 200 when valid token', async () => {
   const app = express();
   app.use(express.json());
