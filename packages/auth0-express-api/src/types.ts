@@ -1,4 +1,4 @@
-import type { ActClaim } from '@auth0/auth0-api-js';
+import type { ActClaim, DPoPOptions } from '@auth0/auth0-api-js';
 
 export interface RequiresAuthOptions {
   scopes?: string | string[];
@@ -63,4 +63,21 @@ export interface Auth0ApiOptions {
    * `createAuth0Api()` throw an `InvalidConfigurationError`.
    */
   algorithms?: string[];
+  /**
+   * Controls how DPoP (RFC 9449) sender-constrained access tokens are handled.
+   *
+   * - `mode: 'allowed'` (default): accept `Bearer` and `DPoP` requests. A token bound to a key (`cnf.jkt`) must be
+   *   presented with the `DPoP` scheme and a valid proof.
+   * - `mode: 'required'`: accept only `DPoP` requests.
+   * - `mode: 'disabled'`: accept only `Bearer` requests and ignore DPoP.
+   *
+   * `iatOffset` (default 300) and `iatLeeway` (default 30) set, in seconds, how old and how far in the future the `iat`
+   * of a proof may be.
+   *
+   * The proof is bound to the URL of the request, so behind a reverse proxy set Express's `trust proxy` setting
+   * so that `req.protocol` and `req.host` match the URL the client called.
+   *
+   * An invalid value makes `createAuth0Api()` throw an `InvalidConfigurationError`.
+   */
+  dpop?: DPoPOptions;
 }

@@ -44,14 +44,14 @@ describe('requiresAuth', () => {
     expect(res.status).not.toHaveBeenCalled();
   });
 
-  it('should return 401 with a bare Bearer challenge when no token is present', async () => {
+  it('should return 401 with a challenge for each accepted scheme when no token is present', async () => {
     const req = createMockRequest();
     const res = createMockResponse();
 
     await requiresAuth()(req as Request, res as Response, mockNext as NextFunction);
 
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.header).toHaveBeenCalledWith('WWW-Authenticate', 'Bearer');
+    expect(res.header).toHaveBeenCalledWith('WWW-Authenticate', ['Bearer', 'DPoP algs="ES256"']);
     expect(verifyAccessToken).not.toHaveBeenCalled();
     expect(mockNext).not.toHaveBeenCalled();
   });
@@ -69,7 +69,7 @@ describe('requiresAuth', () => {
     expect(res.status).toHaveBeenCalledWith(401);
     // Same path as no header at all, so the challenge has to come back too.
     // Without it a client has nothing telling it which scheme to retry with.
-    expect(res.header).toHaveBeenCalledWith('WWW-Authenticate', 'Bearer');
+    expect(res.header).toHaveBeenCalledWith('WWW-Authenticate', ['Bearer', 'DPoP algs="ES256"']);
     expect(verifyAccessToken).not.toHaveBeenCalled();
     expect(mockNext).not.toHaveBeenCalled();
   });

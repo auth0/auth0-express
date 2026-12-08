@@ -83,7 +83,8 @@ test('should return 401 when no token', async () => {
   const res = await request(app).get('/test');
 
   expect(res.status).toBe(401);
-  expect(res.headers['www-authenticate']).toBe('Bearer');
+  // Both schemes, because DPoP is allowed by default.
+  expect(res.headers['www-authenticate']).toBe('Bearer, DPoP algs="ES256"');
   expect(res.body.error).toBeUndefined();
 });
 

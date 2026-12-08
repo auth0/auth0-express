@@ -836,17 +836,17 @@ app.get('/api/documents/:id', requiresAuth(), (req, res) => {
 <details>
 <summary><strong>DPoP Support</strong></summary>
 
-Demonstration of Proof-of-Possession (DPoP) adds extra security:
+DPoP (Demonstrating Proof-of-Possession, RFC 9449) is supported through the `dpop` option. There is no `supportDPoP` option.
 
 ```javascript
 app.use(createAuth0Api({
   domain: 'YOUR_DOMAIN',
   audience: 'https://your-api',
-  supportDPoP: true, // Enable DPoP
+  dpop: { mode: 'required' }, // 'allowed' (default), 'required' or 'disabled'
 }));
 ```
 
-Clients must provide DPoP proof with each request.
+`requiresAuth()` reads the `Authorization: DPoP <token>` scheme and the `DPoP` proof header for you. See [Accepting DPoP-bound tokens](./EXAMPLES.md#accepting-dpop-bound-tokens).
 
 </details>
 
