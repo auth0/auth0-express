@@ -1,4 +1,4 @@
-import { expect, test, afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { expect, test, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import express from 'express';
@@ -250,10 +250,12 @@ test('MissingAnonymousSessionError thrown when getAccessToken called with no ses
 
 test('AnonymousSessionExpiredError thrown when session_expired returned on re-mint', async () => {
   // Call sequence (auth0-auth-js v1.16.1+):
-  //   1 → createSession  (returns stale token, expires_in=0)
-  //   2 → re-mint attempt (returns session_expired 400)
+  //   1 → createSession  (returns a short-lived token, expires_in=60)
+  //   2 → re-mint attempt, after the clock has moved past that token's expiry (returns session_expired 400)
   //     → auth0-auth-js throws AnonymousSessionError
   //     → server-js catches and throws AnonymousSessionExpiredError
+  // The token is made stale by moving the clock, not by `expires_in: 0`: auth0-auth-js 1.19.0 refuses an anonymous
+  // token response whose `expires_in` is not above 0.
   let callNum = 0;
   server.use(
     http.post(`https://${domain}/anonymous/token`, async () => {
@@ -262,7 +264,7 @@ test('AnonymousSessionExpiredError thrown when session_expired returned on re-mi
         return HttpResponse.json({
           access_token: anonAccessToken,
           token_type: 'N_A',
-          expires_in: 0,
+          expires_in: 60,
           session_token: SESSION_TOKEN,
           session_expires_in: 2592000,
         });
@@ -294,7 +296,14 @@ test('AnonymousSessionExpiredError thrown when session_expired returned on re-mi
     ?.split(';')[0] ?? '';
 
   // getAccessToken with the stale cookie → should trigger session_expired → AnonymousSessionExpiredError
-  const tokenRes = await request(app).get('/anon/token').set('cookie', anonCookieValue);
+  // Only `Date` is faked, so the timers that msw and supertest rely on keep running.
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 120_000 });
+  let tokenRes;
+  try {
+    tokenRes = await request(app).get('/anon/token').set('cookie', anonCookieValue);
+  } finally {
+    vi.useRealTimers();
+  }
 
   expect(tokenRes.status).toBe(410);
   expect(tokenRes.body.isExpired).toBe(true);
