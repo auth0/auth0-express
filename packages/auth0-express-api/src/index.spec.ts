@@ -1210,13 +1210,15 @@ test('should reject a blank organization before calling the tenant', async () =>
   expect(error).toHaveProperty('code', 'organization_validation_error');
 });
 
-test('should throw when the profile exchange returns an id token for another organization', async () => {
+test('should not check the organization claim of the id token that the profile exchange returns', async () => {
+  // auth0-auth-js 1.19.0 stopped comparing the id token's `org_id` with the requested organization on a profile
+  // exchange (the claim can be absent or differ), so this resolves instead of throwing OrganizationValidationError.
   server.use(
     http.post(mockOpenIdConfiguration.token_endpoint, async () => {
       return HttpResponse.json({
         access_token: '<auth0-token>',
         // Signed for this client, so it validates, but it names a different
-        // organization than the one asked for below.
+        // organization than the one asked for below. It must still be accepted.
         id_token: await generateToken(domain, 'user_123', '<client_id>', undefined, undefined, undefined, {
           org_id: 'org_somewhere_else',
         }),
@@ -1258,9 +1260,8 @@ test('should throw when the profile exchange returns an id token for another org
   const res = await request(app).post('/test');
 
   expect(res.status).toBe(200);
-  expect(error).toHaveProperty('code', 'organization_validation_error');
-  expect(res.body.message).toContain('org_abc123');
-  expect(res.body.message).toContain('org_somewhere_else');
+  expect(error).toBeUndefined();
+  expect(res.body).toEqual({ message: 'OK' });
 });
 
 test('should skip the organization check when the exchange returns no id token', async () => {
