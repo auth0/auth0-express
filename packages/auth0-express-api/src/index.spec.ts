@@ -1265,10 +1265,9 @@ test('should not check the organization claim of the id token that the profile e
 });
 
 test('should skip the organization check when the exchange returns no id token', async () => {
-  // The documented trap, pinned. `auth0-auth-js` derives the claims it compares
-  // from the ID token, so with none in the response there is nothing to compare
-  // and the mismatch above goes unnoticed. If this test starts failing, the
-  // upstream behaviour changed and the [!WARNING] in EXAMPLES.md is stale.
+  // With no ID token in the response there is nothing to read an organization from. `auth0-auth-js` 1.19.0 and later
+  // never compare it, so this holds with an ID token too (see the test above). If an exchange starts throwing for
+  // a mismatched organization again, the [!WARNING] in EXAMPLES.md is stale.
   server.use(
     http.post(mockOpenIdConfiguration.token_endpoint, async () => {
       return HttpResponse.json({

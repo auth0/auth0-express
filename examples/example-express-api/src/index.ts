@@ -198,7 +198,7 @@ app.post('/api/token-exchange', async (req: Request, res: Response) => {
       console.error(error.code, error.cause?.error_description);
     } else {
       // This route passes no `organization`, so it cannot fail the organization
-      // check. Start passing one and the failure lands here, because
+      // check. Start passing one and a blank value lands here, because
       // @auth0/auth0-api-js does not export the class to catch. Match
       // `error.code === 'organization_validation_error'` if you add it.
       console.error(error);

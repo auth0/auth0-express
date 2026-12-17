@@ -629,7 +629,7 @@ Alongside `accessToken` and `expiresAt`, the result carries `scope`, `tokenType`
 Pass `requestedTokenType` to ask for something other than an access token, and `organization` to exchange inside an organization context. `organization` takes either an ID (`org_abc123`) or a name (`acme`), and a blank string is rejected before the call.
 
 > [!WARNING]
-> The `organization` check only runs when the exchange returns an ID token. `@auth0/auth0-auth-js` reads `org_id` or `org_name` from that ID token and throws on a mismatch, but skips the check entirely when there is no ID token to read. The example above asks for `scope: 'read:data'`, so nothing would be checked. Add `openid` to the scope if you want the check enforced, or verify the `org_id` claim on the returned access token yourself. Either way, do not read a call that did not throw as proof the organization was applied.
+> `@auth0/auth0-auth-js` 1.19.0 and later do not check `organization` against the ID token that the exchange returns. The value is still sent to Auth0, but a mismatched or missing `org_id` or `org_name` in the ID token no longer throws. Earlier versions threw on a mismatch, and only when the exchange returned an ID token. Do not read a call that did not throw as proof that the organization was applied: verify the `org_id` claim on the returned access token yourself if your API depends on it.
 
 > [!NOTE]
 > Some namespaces are reserved and the tenant rejects them: `http://auth0.com`, `https://auth0.com`, `http://okta.com`, `https://okta.com`, `urn:ietf`, `urn:auth0` and `urn:okta`. Nothing in the SDK checks this locally, so a reserved prefix looks fine until the call fails.
@@ -642,7 +642,7 @@ Same shape as [Handling a failed exchange](#handling-a-failed-exchange), and eas
 | --- | --- |
 | `missing_client_auth_error` | No client credentials, or a `clientId` without a secret or assertion key. A configuration bug. |
 | `token_exchange_error` | Custom Token Exchange is not enabled on the client, no profile matches `subjectTokenType`, the profile's action rejected the token, or the subject token was missing, blank or untrimmed. |
-| `organization_validation_error` | A blank `organization`, or an ID token naming a different one. See the note below. |
+| `organization_validation_error` | A blank `organization`. See the note below. |
 
 `error.cause` separates a local failure from a tenant one, as it does for Token Vault. A bad subject token is caught before the request goes out, so it has no `cause`. A profile that does not match, or an action that rejected the token, comes back with one.
 
