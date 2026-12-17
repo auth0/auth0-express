@@ -1211,8 +1211,9 @@ test('should reject a blank organization before calling the tenant', async () =>
 });
 
 test('should not check the organization claim of the id token that the profile exchange returns', async () => {
-  // auth0-auth-js 1.19.0 stopped comparing the id token's `org_id` with the requested organization on a profile
-  // exchange (the claim can be absent or differ), so this resolves instead of throwing OrganizationValidationError.
+  // On a profile exchange the organization is carried by the access token, and the id token may have no organization
+  // claim or a different one. auth0-auth-js 1.19.0 therefore stopped comparing the id token's `org_id` with the
+  // requested organization, so this resolves instead of throwing OrganizationValidationError.
   server.use(
     http.post(mockOpenIdConfiguration.token_endpoint, async () => {
       return HttpResponse.json({
@@ -1267,7 +1268,7 @@ test('should not check the organization claim of the id token that the profile e
 test('should skip the organization check when the exchange returns no id token', async () => {
   // With no ID token in the response there is nothing to read an organization from. `auth0-auth-js` 1.19.0 and later
   // never compare it, so this holds with an ID token too (see the test above). If an exchange starts throwing for
-  // a mismatched organization again, the [!WARNING] in EXAMPLES.md is stale.
+  // a mismatched organization again, the [!NOTE] in EXAMPLES.md is stale.
   server.use(
     http.post(mockOpenIdConfiguration.token_endpoint, async () => {
       return HttpResponse.json({

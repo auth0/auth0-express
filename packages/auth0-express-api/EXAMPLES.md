@@ -628,8 +628,8 @@ Alongside `accessToken` and `expiresAt`, the result carries `scope`, `tokenType`
 
 Pass `requestedTokenType` to ask for something other than an access token, and `organization` to exchange inside an organization context. `organization` takes either an ID (`org_abc123`) or a name (`acme`), and a blank string is rejected before the call.
 
-> [!WARNING]
-> `@auth0/auth0-auth-js` 1.19.0 and later do not check `organization` against the ID token that the exchange returns. The value is still sent to Auth0, but a mismatched or missing `org_id` or `org_name` in the ID token no longer throws. Earlier versions threw on a mismatch, and only when the exchange returned an ID token. Do not read a call that did not throw as proof that the organization was applied: verify the `org_id` claim on the returned access token yourself if your API depends on it.
+> [!NOTE]
+> The SDK does not check `organization` against the ID token. On a Custom Token Exchange the organization is carried by the access token, whose payload names it, and the ID token may carry no organization claim at all. So `@auth0/auth0-auth-js` 1.19.0 and later only send the value, and an organization that the tenant rejects comes back as a `token_exchange_error`. Earlier versions threw an `organization_validation_error` when the ID token had no matching `org_id` or `org_name`, which a correct response can trigger. If your API depends on the organization, read it from the access token that the call returns rather than treating a call that did not throw as proof.
 
 > [!NOTE]
 > Some namespaces are reserved and the tenant rejects them: `http://auth0.com`, `https://auth0.com`, `http://okta.com`, `https://okta.com`, `urn:ietf`, `urn:auth0` and `urn:okta`. Nothing in the SDK checks this locally, so a reserved prefix looks fine until the call fails.
