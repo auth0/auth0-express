@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ApiClient } from '@auth0/auth0-api-js';
 import type { Auth0ApiOptions } from './types.js';
 import { getConfig } from './config.js';
+import { setDpopMode } from './dpop.js';
 import './types/express.js';
 
 /**
@@ -24,7 +25,9 @@ export function createAuth0Api(options: Partial<Auth0ApiOptions> = {}): Router {
     clientAssertionSigningAlg: config.clientAssertionSigningAlg,
     customFetch: config.customFetch,
     algorithms: config.algorithms,
+    dpop: config.dpop,
   });
+  setDpopMode(apiClient, config.dpop?.mode);
 
   // Spread rather than reassigned, so enumerable properties another middleware
   // put on `req.auth0` survive. A spread drops the non-enumerable `token`, but

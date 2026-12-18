@@ -29,6 +29,7 @@ export function getConfig(config: Partial<Auth0ApiOptions> = {}): Auth0ApiOption
     clientAssertionSigningAlg: config.clientAssertionSigningAlg,
     customFetch: config.customFetch,
     algorithms: config.algorithms,
+    dpop: config.dpop,
   } as Auth0ApiOptions;
 
   if (!mergedConfig.domain) {

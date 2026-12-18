@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { bareChallenge, type AuthScheme } from '../dpop.js';
 
 /**
  * Type for a function that checks claims and returns true if authorized.
@@ -36,6 +37,11 @@ export interface BearerErrorOptions {
    * characters. The JSON body is not changed.
    */
   fromRequest?: boolean;
+  /**
+   * The scheme the error is answered under, which is the scheme the request used. Defaults to `Bearer`. `DPoP` adds
+   * the `algs` parameter.
+   */
+  scheme?: AuthScheme;
 }
 
 /** The most characters of text from the request that the header carries. */
@@ -77,12 +83,12 @@ export function sendBearerError(
   // character that Node refuses.
   const scopeHeader = scopes ? `, scope="${quotedStringText(scopes.join(' '), false)}"` : '';
   const headerDescription = quotedStringText(errorDescription, options.fromRequest === true);
+  const scheme = options.scheme ?? 'Bearer';
+  const algs = scheme === 'DPoP' ? `, ${bareChallenge('DPoP').replace(/^DPoP /, '')}` : '';
+  const challenge = `${scheme} error="${error.replaceAll('"', '\\"')}", error_description="${headerDescription}"${scopeHeader}${algs}`;
   return res
     .status(statusCode)
-    .header(
-      'WWW-Authenticate',
-      `Bearer error="${error.replaceAll('"', '\\"')}", error_description="${headerDescription}"${scopeHeader}`
-    )
+    .header('WWW-Authenticate', challenge)
     .json({
       error: error,
       error_description: errorDescription,

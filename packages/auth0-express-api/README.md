@@ -21,6 +21,7 @@ Jump straight to the capability you need.
 | [Quick start](#getting-started) | Protect an API with `createAuth0Api` in a few lines |
 | [Environment variables](./EXAMPLES.md#using-environment-variables) | Configure from `AUTH0_*` env vars instead of hardcoding |
 | [Protect an API route (`requiresAuth`)](#protecting-api-routes) | Require a valid bearer access token |
+| [Accept DPoP-bound tokens](./EXAMPLES.md#accepting-dpop-bound-tokens) | Require or allow sender-constrained tokens with the `dpop` option |
 | [Read token claims (`req.auth0.user`)](#protecting-api-routes) | Access claims extracted from the verified token |
 | [Call another API on behalf of the user](./EXAMPLES.md#calling-another-api-on-behalf-of-the-user) | Exchange the caller's token for one issued to a downstream API |
 | [Call a third party API (Token Vault)](./EXAMPLES.md#calling-a-third-party-api-with-token-vault) | Get a Google or Slack access token for the caller from Token Vault |
