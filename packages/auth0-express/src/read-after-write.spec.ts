@@ -230,6 +230,10 @@ describe('a session that shrinks inside one request', () => {
   });
 });
 
+// Not covered yet: calls that run at the same time in one request both read the session before either one saves, so
+// both send the same refresh token. That needs a single refresh per session in `@auth0/auth0-server-js`.
+test.todo('two token calls at the same time in one request (for example with Promise.all) refresh only once');
+
 describe('a logout inside one request', () => {
   test('getUser finds no user after logout in the same request', async () => {
     const app = createConfiguredApp({

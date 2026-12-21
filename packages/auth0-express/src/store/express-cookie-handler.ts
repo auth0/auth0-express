@@ -22,6 +22,7 @@ export class ExpressCookieHandler implements CookieHandler<StoreOptions> {
     // The browser sends its cookies once, and cookie-parser reads them once, so a later read in this request would
     // see the old value. Record the raw value too, so that the request reads its own writes.
     // `maxAge: 0` is how a store asks to clear a cookie, and the browser drops it, so a later read must not find it.
+    // The record is by name only: it does not model `path` or `domain`, so it is not a copy of the browser's cookies.
     if (options?.maxAge != null && options.maxAge <= 0) {
       if (request.cookies) {
         delete request.cookies[name];

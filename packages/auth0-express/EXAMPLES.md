@@ -417,6 +417,8 @@ const accessTokenResult = await req.auth0.client.getAccessToken({ request: req, 
 console.log(accessTokenResult.accessToken);
 ```
 
+If a route needs more than one token (for example `getAccessToken()` and then `getAccessTokenForConnection()`), call them one after the other with `await`. Calls that run at the same time in one request, for example with `Promise.all`, are not covered: they can send the same refresh token twice, and with refresh token rotation on this can end the user's session.
+
 ## Enterprise Connect
 
 > [!NOTE]

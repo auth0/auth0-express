@@ -88,14 +88,14 @@ describe('ExpressCookieHandler', () => {
       expect(storeOptions.response.cookie).toHaveBeenCalledWith('session', 'a b;c=d/é', { maxAge: undefined });
     });
 
-    it('treats maxAge 0 as a clear: a later getCookie finds nothing, and the response still gets maxAge 0', () => {
+    it.each([0, -1])('treats maxAge %i as a clear, so a later getCookie finds nothing', (maxAge) => {
       const handler = new ExpressCookieHandler();
       const storeOptions = createStoreOptions();
       storeOptions.request.cookies = { session: 'old', other: 'kept' };
 
-      handler.setCookie('session', '', { maxAge: 0 }, storeOptions);
+      handler.setCookie('session', '', { maxAge }, storeOptions);
 
-      expect(storeOptions.response.cookie).toHaveBeenCalledWith('session', '', { maxAge: 0 });
+      expect(storeOptions.response.cookie).toHaveBeenCalledWith('session', '', { maxAge: maxAge * 1000 });
       expect(handler.getCookie('session', storeOptions)).toBeUndefined();
       expect(handler.getCookies(storeOptions)).toEqual({ other: 'kept' });
     });
