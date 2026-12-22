@@ -240,6 +240,8 @@ const accessTokenResult = await req.auth0.client.getAccessToken();
 console.log(accessTokenResult.accessToken);
 ```
 
+If a route needs more than one token (for example `getAccessToken()` and then `getAccessTokenForConnection()`), call them one after the other with `await`. Calls that run at the same time in one request, for example with `Promise.all`, are not covered: they can send the same refresh token twice, and with refresh token rotation on this can end the user's session.
+
 ## Error Handling
 
 The browser-facing auth routes (login, callback, and logout) forward failures to Express via `next(error)` rather than writing error detail to the response themselves. Before doing so, the SDK replaces the underlying error with a sanitized one that carries only a generic message and a fixed `500` status. This has two effects:
